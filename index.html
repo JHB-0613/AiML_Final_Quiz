@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Project 서술형 평가 대비 퀴즈</title>
+<style>
+  :root {
+    --bg: #f6f8fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7c;
+    --line: #dde3ea; --accent: #006cb8; --accent-soft: #e8f1fa;
+    --good: #1f8a4c; --good-soft: #e7f5ec; --warn: #b55d00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161c; --card: #1b2129; --text: #e6ebf1; --muted: #9aa7b6;
+      --line: #2c3440; --accent: #5aa9e6; --accent-soft: #1d2e40;
+      --good: #4cc27f; --good-soft: #1a3326; --warn: #f0a050;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    line-height: 1.65;
+  }
+  header {
+    position: sticky; top: 0; z-index: 5; background: var(--card);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar { max-width: 920px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .bar h1 { font-size: 17px; margin: 0; flex: 1 1 auto; }
+  .progress { flex: 0 0 220px; }
+  .progress-track { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  .progress-text { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  nav.jump { max-width: 920px; margin: 0 auto; padding: 0 20px 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  nav.jump a {
+    width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px;
+    border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 14px;
+  }
+  nav.jump a.written { border-color: var(--accent); color: var(--accent); }
+  nav.jump a.checked { background: var(--accent); color: #fff; border-color: var(--accent); }
+  main { max-width: 920px; margin: 0 auto; padding: 20px; }
+  .intro { background: var(--accent-soft); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; font-size: 15px; }
+  .intro ul { margin: 6px 0 0; padding-left: 20px; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin-bottom: 20px; scroll-margin-top: 120px; }
+  .q-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+  .num { font-weight: 700; color: var(--accent); font-size: 15px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .tag.given { border-color: var(--warn); color: var(--warn); }
+  .q h2 { font-size: 18px; margin: 4px 0 6px; }
+  .hint { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
+  textarea {
+    width: 100%; min-height: 150px; resize: vertical; padding: 12px; font: inherit; font-size: 15px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .count { font-size: 13px; color: var(--muted); margin-left: auto; }
+  button {
+    font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  }
+  button.ghost { background: transparent; color: var(--accent); }
+  .answer { display: none; margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 14px; }
+  .answer.open { display: block; }
+  .answer h3 { font-size: 15px; margin: 0 0 8px; color: var(--accent); }
+  .model p { margin: 0 0 10px; }
+  .points { list-style: none; padding: 0; margin: 6px 0 0; }
+  .points li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border-radius: 8px; margin-bottom: 4px; }
+  .points li.done { background: var(--good-soft); }
+  .points input { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--good); flex: 0 0 auto; }
+  .points label { cursor: pointer; font-size: 15px; }
+  .score { font-size: 14px; color: var(--good); font-weight: 700; margin-top: 6px; }
+  .follow { margin-top: 12px; font-size: 14px; background: var(--bg); border-radius: 8px; padding: 10px 14px; }
+  .follow b { color: var(--warn); }
+  .follow ul { margin: 4px 0 0; padding-left: 18px; }
+  .summary { background: var(--card); border: 2px solid var(--accent); border-radius: 14px; padding: 18px 22px; }
+  .summary h2 { margin: 0 0 8px; font-size: 18px; }
+  .summary table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .summary td, .summary th { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: left; }
+  .summary td.r { text-align: right; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>한국수어 동작 인식 · 서술형 평가 대비 퀴즈</h1>
+    <div class="progress">
+      <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+      <div class="progress-text" id="ptext">핵심 포인트 0 / 0</div>
+    </div>
+  </div>
+  <nav class="jump" id="jump"></nav>
+</header>
+
+<main>
+  <div class="intro">
+    <b>사용법</b>
+    <ul>
+      <li>먼저 답안 칸에 <b>보고서를 보지 않고</b> 직접 써 본다. 실제 시험은 2시간, 5문항 내외 (문항당 약 20분).</li>
+      <li><b>모범 답안 보기</b>를 누르고, 내 답에 들어간 핵심 포인트에 체크해 스스로 채점한다.</li>
+      <li>쓴 답과 체크는 이 브라우저에 자동 저장된다. 숫자는 모두 최종 보고서 기준이다.</li>
+    </ul>
+  </div>
+  <div id="quiz"></div>
+  <div class="summary" id="summary"></div>
+</main>
+<footer>AI &amp; Machine Learning Final Project · 서술형 평가 대비 자습용</footer>
+
+<script>
+const QUESTIONS = [
+{
+  tag: "모델과 실험", given: true,
+  q: "본인이 고른 방법과 다른 방법을 비교하고, 왜 그 방법을 골랐는지 설명하시오.",
+  hint: "실제로 시험해 본 대안을 숫자와 함께. '유명해서'가 아니라 실험 결과가 근거여야 한다.",
+  model: [
+    "손 정보를 넣는 방법으로 세 가지를 비교했다. ① BlazePose 손 점 4개만 쓰면 괜찮다/싫다를 가를 손가락 모양 정보가 없어 괜찮다·감사합니다 recall이 0이었다. ② MediaPipe Hands 21점 좌표 126개를 그대로 넣자(Exp04) 0.535 → 0.737로 올랐지만 검증 괜찮다는 여전히 0이었다. 학습 괜찮다와 손 모양이 같은데도 틀려서, 좌표가 사람마다 다른 손 크기·각도를 외운다고 진단했다. ③ 손가락 펴짐(손목→손끝 ÷ 손목→중지 뿌리) 5 + 손 방향 3 + 손바닥 방향 3 = 손당 11개로 바꾸자(Exp08) 0.863, 괜찮다 recall 0 → 1.00이 되어 ③을 골랐다. 손 크기에 무관한 비율이라 새 사람에게도 일반화된다.",
+    "채택하지 않은 대안도 있다. 손 특징만 쓰기(Exp11)는 0.842로 떨어지고 서 있는 정지를 감사합니다로 틀려 팔 위치 정보도 필요하다고 판단했다. 손목 속도 특징, 손-팔 상대 위치 특징, 세로 비율 증강은 교차 검증 차이(약 ±0.02)가 seed끼리의 차이(0.73–0.80) 안이라 의미 없는 개선으로 보고 넣지 않았다.",
+    "모델은 단일 MLP 대신 seed 5개 앙상블을 골랐다. 같은 데이터·설정에서 seed만 바꿔도 테스트에서 틀리는 동작이 바뀌었고, 앙상블로 교차 검증이 0.770 → 0.791이 되었다. 모델 구조(MLP 128-64) 자체는 바꾸지 않았다. 실험에서 찾은 원인이 매번 입력·데이터 쪽이었기 때문이다. 시간 모델(1D CNN, GRU)은 시험하지 않았고, 다음 단계로 남겼다."
+  ],
+  points: [
+    "손 입력 대안 비교: 손 점 4개 → 손 좌표 126개(Exp04) → 손 특징 22개(Exp08), 숫자 포함",
+    "손 특징을 고른 이유: 손 크기·각도에 무관한 비율이라 괜찮다 recall 0 → 1.00",
+    "채택 안 한 대안과 이유: 손 특징만(Exp11), 속도·팔 특징은 seed 흔들림 범위 안",
+    "단일 모델 대신 앙상블을 고른 근거 (seed마다 다른 동작을 틀림, CV 0.770 → 0.791)",
+    "MLP 구조를 유지한 이유: 진단된 원인이 입력·데이터 쪽 (시간 모델은 미시험이라고 정직하게)"
+  ],
+  follow: ["손가락 펴짐을 왜 '손목→중지 뿌리 거리'로 나눴나요?", "1D CNN을 시험하지 않은 이유는?"]
+},
+{
+  tag: "분석과 시각화", given: true,
+  q: "결과가 좋지 않았던 경우의 원인과 개선 방법을 설명하시오.",
+  hint: "틀린 장면을 직접 보고 찾은 원인을 데이터 쪽 / 모델 쪽으로 나누고, 구체적인 개선책을 제시한다.",
+  model: [
+    "처음 보는 테스트 영상(test2·3)에서 51창 중 44창(86%)을 맞혔고, 실패는 두 곳에 몰렸다.",
+    "① test2 괜찮다 → 싫다 (0/3). 새끼손가락은 맞게 폈지만 턱 바로 밑에 높게 댔다. Exp12에서 손을 높이 대는 싫다 3명을 추가하면서 모델이 '손이 높으면 싫다'를 배운 것으로 보인다. 손가락 모양보다 손 높이 단서를 더 믿는 데이터 쪽 원인이다. 개선: 손 높이를 턱 위치 기준으로 다시 정규화하거나, 괜찮다도 높이를 다양하게 대는 사람을 추가한다.",
+    "② test3 감사합니다 → 안녕하세요 (0/3). 옆모습이라 두드리는 손이 몸에 가려 손 특징이 거의 안 잡힌다. 학습 34클립이 모두 정면이라 데이터 쪽 원인이다. 개선: 여러 각도 영상 추가, 손끼리 상대 위치처럼 각도에 덜 민감한 특징.",
+    "③ 모델 쪽 원인도 있다. 30프레임을 한 줄로 펴서 보는 MLP는 '두 번 두드림' 같은 반복 리듬을 따로 배우지 않아 위치 단서에 기대기 쉽다. 시간이 더 있다면 1D CNN·GRU처럼 시간 순서를 보는 모델을 가장 먼저 시험하겠다.",
+    "교차 검증에서는 정지가 가장 약했다(recall 0.52). 손이 보이는 정지(손을 모으거나 말하며 움직임)가 안녕하세요·감사합니다와 자세가 겹친다. 속도 특징으로도 구분되지 않아 한계로 기록했다."
+  ],
+  points: [
+    "test2 괜찮다 → 싫다: 손 높이 단서 편향 (Exp12 데이터 추가의 부작용)",
+    "test3 감사합니다 → 안녕하세요: 옆모습에서 손이 가려짐, 학습은 모두 정면",
+    "데이터 쪽 / 모델 쪽 원인을 나눠서 설명 (MLP는 반복 리듬을 못 봄)",
+    "원인마다 구체적인 개선책 (턱 기준 정규화, 다각도 데이터, 시간 모델)",
+    "정지 클래스가 교차 검증에서 가장 약함 (0.52)과 그 이유"
+  ],
+  follow: ["'높으면 싫다'를 배웠다는 것을 어떻게 확인했나요?", "개선책 중 하나만 할 수 있다면 무엇을?"]
+},
+{
+  tag: "데이터셋", given: true,
+  q: "데이터 전처리나 실험 설계에서 내린 결정과 그 영향을 설명하시오.",
+  hint: "각 결정이 어떤 문제를 풀려는 것이었는지, 실제로 숫자가 어떻게 바뀌었는지.",
+  model: [
+    "전처리: ① 어깨 기준 정규화(Exp01). 골반이 화면 밖인 클립 10개는 원점이 추측값이고 어깨 너비도 사람마다 0.24–0.34 m라 어깨 가운데를 원점으로, 어깨 너비로 나눴다. 최저 검증 손실은 1.095 → 1.010으로 좋아졌지만 정확도는 0.473으로 떨어졌다. 원인은 어깨에서 먼 하체 추측값이 커진 것이었다. ② 그래서 상체 관절 0–22만 썼다(Exp02, 하체가 입력 분산의 34%) → 0.540. ③ 포즈 깊이 z 제거(Exp09). 영상 한 장에서 추정한 깊이가 사람·카메라마다 크게 달라 교차 검증 0.668 → 0.741. ④ 좌우 반전 증강(Exp06). 왼손 화자 때문에 '어느 손이 턱에 있나'를 외워 반전 검증이 0.400이었는데 0.783이 됐다.",
+    "실험 설계: ① 영상 단위 분할. 같은 영상의 창이 학습·검증에 함께 들어가면 사람을 외워 점수가 부풀려진다. ② 검증 영상을 이름으로 고정(hello_05, idle_04, no_03, okay_03, thanks_01). 영상을 추가해도 검증이 바뀌지 않아 실험끼리 비교할 수 있다. ③ 검증이 60창·클래스당 1명이라 최고값 대신 마지막 10 epoch 평균과 균형 정확도를 봤다(Exp01의 최고값은 거의 학습 안 된 epoch 3에서 나왔다). ④ Exp08부터는 5-fold 교차 검증으로 모든 사람을 한 번씩 처음 보는 사람으로 만들어 판단했다.",
+    "영향: 검증 정확도는 0.525 → 0.967이 됐지만, 교차 검증 0.791이 더 현실적인 숫자라는 것도 이 설계 덕분에 알 수 있었다."
+  ],
+  points: [
+    "어깨 정규화의 이유와 결과 (손실은 좋아짐, 정확도 하락은 하체 탓)",
+    "상체만 사용·z 제거: 부정확한 입력 제거로 성능 상승 (숫자 포함)",
+    "좌우 반전 증강: 반전 검증 0.400 → 0.783",
+    "영상 단위 분할 + 검증 영상 이름 고정의 이유",
+    "마지막 10 epoch 평균·균형 정확도·5-fold를 쓴 이유 (검증이 작아 낙관적)"
+  ],
+  follow: ["Exp01에서 정확도가 떨어졌는데 왜 정규화를 유지했나요?", "반전 증강을 검증에도 하지 않은 이유는?"]
+},
+{
+  tag: "데이터셋", given: false,
+  q: "왜 이 문제와 이 다섯 라벨이어야 하는가? 각 라벨의 정답 기준과 애매한 경우를 어떻게 처리했는지 설명하시오.",
+  hint: "가이드: '왜 이 라벨들이어야 하나요?', '정답 기준과 애매한 경우는?'",
+  model: [
+    "농인과 처음 만났을 때 가장 먼저 쓰는 인사·응답 표현(안녕하세요, 감사합니다, 괜찮다, 싫다)을 골랐다. 운동 분류처럼 팔 위치만으로 갈리지 않고 손 모양과 위치가 함께 의미를 바꾸는 점이 재미의 원천이다. 일부러 어려운 쌍도 넣었다: 괜찮다 ↔ 싫다는 둘 다 손을 턱에 대고 펴는 손가락(새끼 vs 엄지·검지)만 다르다.",
+    "정지는 수어가 아닌 상태다. 데모처럼 연속 영상을 분류할 때 동작 사이와 손을 내린 순간을 수어로 오인하지 않게 하려고 넣었다.",
+    "정답 기준은 국립국어원 한국수어사전의 동작 설명이다(예: 괜찮다 = 새끼손가락 끝을 턱에 두 번 댐, 감사합니다 = 오른손 날로 왼 손등을 두 번 두드림).",
+    "애매한 경우: ① 강좌 영상에서 소개 동작·손 내림이 섞인 구간은 프레임을 하나씩 보고 수어 구간만 다시 잘랐다(Exp07, Exp10). ② 테스트 영상에서 동작 사이 전환과 입장·퇴장은 '-'로 두고 채점에서 뺐다. ③ 사람마다 손 높이·두드리는 위치가 다른 변형은 같은 라벨로 두고 그 유형의 사람을 추가했다(Exp12, Exp13)."
+  ],
+  points: [
+    "문제 선택 이유: 실제 소통의 최소 단위 + 손 모양까지 봐야 하는 어려움",
+    "괜찮다 ↔ 싫다를 일부러 넣은 이유 (손가락만 다름)",
+    "정지 클래스를 넣은 이유 (연속 영상에서 동작 사이 오인 방지)",
+    "정답 기준 = 국립국어원 한국수어사전",
+    "애매한 경우 처리: 구간 다시 자르기, 전환 구간 '-' 제외, 변형은 사람 추가"
+  ],
+  follow: ["정지를 빼고 4클래스로 했다면 무엇이 달라졌을까요?"]
+},
+{
+  tag: "데이터셋", given: false,
+  q: "데이터를 어떻게 얻었고 어떤 어려움을 어떻게 해결했는가? 테스트 영상은 학습 데이터와 어떻게 독립적인가?",
+  hint: "가이드에서 '가장 중요하게 보는 것'. test1을 개발용으로 본 이유도 포함.",
+  model: [
+    "YouTube 수어 강좌·통역 영상에서 한 사람이 한 동작을 하는 구간만 초 단위로 엑셀에 적고(URL, 사람, 구간), 스크립트로 내려받아 잘랐다. 클래스 안에서 사람이 겹치지 않게 골라 19명, 34클립(클래스당 5–8명)을 만들었고 출처는 data_sources.md에 정리했다.",
+    "어려움과 해결: ① 두 사람이 나온 영상에서 MediaPipe가 수어하지 않는 사람을 추적(okay_06) → 클립 교체(Exp05). ② 잘린 구간 대부분이 소개 동작(okay_02·03, no_01·05) → 프레임 단위로 다시 자름. ③ 거울 모드·왼손 화자 → 좌우 반전 증강. ④ 학습 정지가 모두 손이 화면 밖 → 손이 보이는 정지 3명 추가. ⑤ 사람마다 다른 싫다·감사합니다 → 해당 유형의 사람 추가.",
+    "테스트 독립성: 테스트 영상 3개는 제출자 본인이 직접 찍었다. 학습 19명과 사람·장소·촬영 시점이 모두 다르고, 본인 영상은 학습에 넣지 않았다.",
+    "다만 test1은 Exp12부터 진단에 썼으므로(싫다 손 높이, seed별 실패 발견) 개발용으로 본다. test2(다른 옷)·test3(옆모습)은 최종 모델을 정한 뒤 찍어 어떤 결정에도 쓰지 않았으므로 이 둘의 44/51(86%)이 일반화 성능이다."
+  ],
+  points: [
+    "획득 방법: 강좌 영상 구간 기록 → 스크립트로 다운로드·자르기, 출처 표기",
+    "클래스 안 사람 중복 없음, 19명·34클립",
+    "겪은 어려움 2개 이상과 각각의 해결 (실험 번호와 함께)",
+    "테스트 독립성: 사람·장소·시점이 다르고 학습 미사용",
+    "test1은 개발용, test2·3이 진짜 테스트라는 점을 스스로 밝힘"
+  ],
+  follow: ["test1으로 진단한 것은 테스트 누수가 아닌가요?", "클래스당 5명이 최소 기준인데 충분하다고 보나요?"]
+},
+{
+  tag: "모델과 실험", given: false,
+  q: "검증 정확도 0.967, 5-fold 교차 검증 0.791, 테스트(test2·3) 86%로 숫자가 다르다. 왜 다르고 어떤 숫자를 믿어야 하는가?",
+  hint: "평가 방법마다 '처음 보는 것'이 무엇인지.",
+  model: [
+    "검증 세트는 클래스당 1명, 60창뿐이다. 실험을 반복하며 이 5명에 맞춰 판단했으므로 낙관적이다(혼동 행렬에서 틀린 것이 2개뿐).",
+    "5-fold 교차 검증은 영상 j를 j % 5번 묶음에 넣고 묶음을 바꿔 가며 학습·평가해서 19명 모두가 한 번씩 처음 보는 사람이 된다. 사람에 따른 흔들림을 보여 주므로 0.791이 일반화 성능에 더 가까운 숫자다. 그래서 Exp08부터 판단 기준으로 썼다.",
+    "테스트 86%는 학습·검증·판단 어디에도 쓰지 않은 test2·3의 결과다. 다만 사람이 1명(본인)이고 창이 51개라 표본이 작다. test1(96%)은 진단에 썼으므로 낙관적이다.",
+    "결론: 모델 선택은 교차 검증으로, 최종 보고는 test2·3으로 한다. 검증 정확도는 실험끼리 같은 조건에서 비교하는 용도로만 쓴다. 또 검증 점수가 작아서 '최고 epoch 값' 대신 마지막 10 epoch 평균을 썼다."
+  ],
+  points: [
+    "검증이 작고(60창, 클래스당 1명) 반복 사용해 낙관적",
+    "5-fold는 모든 사람을 한 번씩 처음 보는 사람으로 → 더 현실적",
+    "테스트 test2·3은 어떤 결정에도 안 쓴 진짜 일반화 성능, 표본이 작다는 한계",
+    "test1은 진단에 써서 낙관적",
+    "어떤 숫자를 어디에 쓰는지 정리 (선택 = CV, 보고 = 테스트)"
+  ],
+  follow: ["교차 검증 결과가 Exp12에서 0.822였는데 최종이 0.791인 이유는? (측정 방식이 다름: 앞은 seed 3개 재현 스크립트, 뒤는 p3와 같은 학습 seed 5개)"]
+},
+{
+  tag: "모델과 실험", given: false,
+  q: "최종 모델의 입력 텐서 모양, 구조, 하이퍼파라미터를 설명하고, 베이스라인과 무엇이 달라졌는지 비교하시오.",
+  hint: "가이드 '기본내용'. 숫자를 정확히.",
+  model: [
+    "입력은 1초(30프레임) 창 하나 = (30, 68), 배치로 (N, 30, 68)이다. 68 = 상체 관절 23개 × (x, y) 46 + 손 특징 22(손마다 손가락 펴짐 5 + 손 방향 3 + 손바닥 방향 3). 창은 15프레임(0.5초) 간격으로 자른다.",
+    "구조: Flatten(2040) → Linear 128 + ReLU → Linear 64 + ReLU → Linear 5. 모델 1개당 가중치 약 27만 개(2040×128 + 128×64 + 64×5 + 편향). 같은 구조를 seed 42, 0, 1, 2, 3으로 5개 학습해 softmax 확률을 평균하고, 예측은 이웃 창 3개 다수결로 튀는 값을 줄인다.",
+    "하이퍼파라미터: Adam 학습률 0.001, 배치 16, 30 epoch, CrossEntropy + 클래스 가중치(Exp03, 안녕하세요 창이 감사합니다의 2.2배라 쏠림 보정), seed마다 검증 정확도 최고 epoch 저장.",
+    "베이스라인(Exp00)과 비교: 입력이 몸 33점 × xyz = 99에서 상체 xy 46 + 손 22 = 68로 바뀌었고, 모델은 같은 MLP를 5개 앙상블했다. 검증 0.525 → 0.967, 균형 0.588 → 0.974, 괜찮다/감사합니다 recall 0/0 → 1.00/0.93. 구조가 아니라 입력·데이터·평가를 바꿔서 올린 것이 핵심이다."
+  ],
+  points: [
+    "입력 (N, 30, 68)과 68의 구성 (46 + 22)",
+    "MLP 구조 2040 → 128 → 64 → 5, 약 27만 파라미터",
+    "하이퍼파라미터: Adam 0.001, 배치 16, 30 epoch, 클래스 가중치",
+    "앙상블 5개 + 이웃 창 3개 다수결",
+    "베이스라인 대비 수치 비교 (0.525 → 0.967 등)"
+  ],
+  follow: ["Flatten하면 시간 순서 정보는 어떻게 되나요?"]
+},
+{
+  tag: "모델과 실험", given: false,
+  q: "입력 정보를 줄였는데(하체 제거, 포즈 z 제거) 성능이 오른 이유는 무엇인가? 반대로 정보를 줄였는데 채택하지 않은 실험은?",
+  hint: "'부정확한 특징은 없는 것보다 해롭다'와 Exp11의 차이.",
+  model: [
+    "Exp02: 하체 관절(23–32)은 대부분 화면 밖이라 MediaPipe가 추측한 값이다. 그런데 입력 분산의 34%를 차지해, 모델이 의미 없는 하체 흔들림을 사람마다 외웠다. 빼자 0.473 → 0.540, 최저 손실 0.959.",
+    "Exp09: 포즈 깊이 z는 영상 한 장에서 추정한 값이라 사람·카메라마다 크게 다르다(okay_03 손목 z −1.15 vs 다른 okay −0.6~−0.8). 빼자 교차 검증 0.668 → 0.741, 반전 검증 0.933.",
+    "공통 원리: 입력이 많을수록 좋은 게 아니라, 클래스와 무관하게 사람마다 다른 부정확한 값은 데이터가 적을 때 외우기 쉬운 지름길이 된다. 클래스당 5–8명뿐이라 특히 그렇다.",
+    "반대 사례 Exp11: 포즈 xy까지 빼고 손 특징 22개만 쓰자 0.842로 떨어지고 서 있는 정지를 감사합니다로 틀렸다. 팔 위치는 정확하고 정지·안녕하세요를 가르는 데 필요한 정보였다. 즉 '정보를 빼면 좋다'가 아니라 '부정확한 정보만 뺀다'가 기준이다."
+  ],
+  points: [
+    "하체 제거: 화면 밖 추측값이 분산 34%, 0.473 → 0.540",
+    "z 제거: 단일 영상 깊이 추정이 사람·카메라마다 다름, CV 0.668 → 0.741",
+    "원리: 데이터가 적을 때 부정확한 특징은 외우기 쉬운 단서가 됨",
+    "Exp11(손 특징만)은 성능 하락 → 팔 위치는 필요한 정보",
+    "판단 기준 정리: 부정확한 정보만 뺀다"
+  ],
+  follow: ["손의 z(깊이)는 왜 남겼나요? (손 특징은 손목 기준 상대 방향·비율이라 절대 깊이 오차의 영향이 작음)"]
+},
+{
+  tag: "모델과 실험", given: false,
+  q: "seed 5개 앙상블을 쓴 이유를 진단부터 설명하고, 이것이 테스트에 맞춘 튜닝이 아닌 근거를 제시하시오.",
+  hint: "가이드의 실험 4요소(진단·바꾼 것·결과·해석)로 답한다.",
+  model: [
+    "진단: Exp13 데이터로 같은 설정에서 seed만 바꿔 모델 5개를 학습하자, 검증 정확도는 모두 비슷한데 test1에서 틀리는 동작이 seed마다 달랐다(seed 1은 처음 정지 0/4, seed 2는 감사합니다 0/3, seed 3은 괜찮다 0/2). 클래스당 5–8명뿐이라 가중치 초기값·배치 순서에 따라 결정 경계가 크게 바뀐다는 뜻이다.",
+    "바꾼 것: p3가 seed 42, 0, 1, 2, 3으로 모델 5개를 학습하고, p4가 1초 창마다 softmax 확률을 평균한다. 한 모델이 틀려도 나머지가 바로잡는다.",
+    "결과: 5-fold 교차 검증 모델 1개 평균 0.770 → 앙상블 0.791. test1 25/26.",
+    "공정성: seed를 테스트 결과를 보고 고르지 않았다. 미리 정한 5개를 모두 쓰고, seed 42 모델은 앙상블 전 단일 모델과 같다. 판단 근거는 테스트가 아닌 교차 검증 향상이다. 다만 진단은 test1에서 나왔으므로 test1은 개발용으로 보고, 최종 성능은 이후에 찍은 test2·3(86%)으로 보고한다.",
+    "한계: 앙상블은 흔들림을 줄일 뿐 데이터 부족 자체를 해결하지 않는다. 가장 확실한 개선은 사람 수를 늘리는 것이다."
+  ],
+  points: [
+    "진단: seed만 바꿔도 다른 동작을 틀림 (구체적 예)",
+    "원인 해석: 클래스당 사람이 적어 경계가 불안정",
+    "방법: 5개 모델 softmax 확률 평균",
+    "결과: CV 0.770 → 0.791",
+    "튜닝이 아닌 근거: seed 미리 고정·전부 사용, CV로 판단, test2·3으로 보고"
+  ],
+  follow: ["보고서의 seed 표는 실제 p3 모델 결과인가요? (임시 스크립트 재현, 데이터 순서 차이로 실제 seed 42는 괜찮다를 틀림)"]
+},
+{
+  tag: "분석과 시각화", given: false,
+  q: "혼동 행렬에서 가장 자주 헷갈린 클래스 쌍과 원인을 설명하고, 다른 사람·각도·환경에서는 어디서 실패할지 예측하시오. 시각화는 이를 어떻게 보여 주는가?",
+  hint: "가이드 '실패 분석'과 '시각화'. 확인한 것과 예측한 것을 구분.",
+  model: [
+    "교차 검증 혼동 행렬에서 많이 헷갈린 쌍: 정지 → 안녕하세요(11창), 정지 → 감사합니다(9), 감사합니다 → 안녕하세요(8), 괜찮다 → 감사합니다(8). 정지가 가장 약하다(recall 0.52).",
+    "원인: 틀린 정지는 주로 손이 화면에 보이는 영상(idle_01·06·07)이다. 가슴 앞에 손을 모으거나 말하며 손을 움직여 손 위치가 안녕하세요·감사합니다와 겹친다. 감사합니다 ↔ 안녕하세요는 둘 다 가슴 앞에서 두 손이 만나고, 두드리는 위치가 손목 쪽이면 '왼팔 쓸어내리기'와 비슷해진다.",
+    "다른 조건: 확인한 것 — 앉은 자세(무릎에 손을 올린 정지 → 감사합니다), 옆모습(감사합니다 → 안녕하세요), 손을 높이 대는 사람(괜찮다 → 싫다). 예측한 것 — 손 인식 실패 시 손 특징이 0이 되어 정지로 쏠림(손 인식률이 클립마다 0–100%), 빠르게 연달아 하는 수어는 1초 창에 두 동작이 섞여 경계가 흔들림.",
+    "시각화: 데모 영상 위쪽 띠에 0.5초마다 바뀌는 1초 창 예측과 확신도(5개 모델 평균 확률), 그리고 정답 줄을 함께 표시했다. 영상만 보고 무엇을 분류하는지, 얼마나 확신하는지, 예측 ≠ 정답인 틀린 순간을 바로 알 수 있다. 영상 전체 라벨 하나 대신 구간 단위를 고른 이유는 연속 영상에서 동작의 시작·끝을 보이기 위해서다."
+  ],
+  points: [
+    "가장 헷갈린 쌍과 창 수 (정지 → 안녕하세요 11 등)",
+    "원인: 손이 보이는 정지와 수어의 손 위치가 겹침, 감사합니다 ↔ 안녕하세요 자세 유사",
+    "확인한 실패 조건 (앉은 자세, 옆모습, 손 높이)",
+    "예측한 실패 조건 (손 인식 실패, 빠른 연속 수어)과 근거",
+    "시각화: 예측 + 확신도 + 정답 줄, 구간 단위를 고른 이유"
+  ],
+  follow: ["확신도가 낮은데 맞힌 경우는 어떻게 해석하나요?"]
+}
+];
+
+const KEY = "aiml-final-quiz-v1";
+const state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const st = i => (state[i] ||= { text: "", open: false, checks: [] });
+
+const quiz = document.getElementById("quiz");
+const jump = document.getElementById("jump");
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+QUESTIONS.forEach((item, i) => {
+  const s = st(i);
+  const card = document.createElement("section");
+  card.className = "q"; card.id = "q" + (i + 1);
+  card.innerHTML = `
+    <div class="q-head">
+      <span class="num">Q${i + 1}</span>
+      <span class="tag ${item.given ? "given" : ""}">${item.given ? "예시 문제" : "예상 문제"}</span>
+      <span class="tag">${esc(item.tag)}</span>
+    </div>
+    <h2>${esc(item.q)}</h2>
+    <p class="hint">${esc(item.hint)}</p>
+    <textarea placeholder="보고서를 보지 않고 직접 써 보세요." aria-label="Q${i + 1} 답안"></textarea>
+    <div class="row">
+      <button class="toggle">모범 답안 보기</button>
+      <span class="count"></span>
+    </div>
+    <div class="answer">
+      <h3>모범 답안</h3>
+      <div class="model">${item.model.map(p => `<p>${esc(p)}</p>`).join("")}</div>
+      <h3>핵심 포인트 (내 답에 있으면 체크)</h3>
+      <ul class="points">${item.points.map((p, k) => `
+        <li><input type="checkbox" id="c${i}_${k}"><label for="c${i}_${k}">${esc(p)}</label></li>`).join("")}
+      </ul>
+      <div class="score"></div>
+      <div class="follow"><b>예상 꼬리 질문</b><ul>${item.follow.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>
+    </div>`;
+  quiz.appendChild(card);
+
+  const ta = card.querySelector("textarea");
+  const count = card.querySelector(".count");
+  const ans = card.querySelector(".answer");
+  const btn = card.querySelector(".toggle");
+  const boxes = [...card.querySelectorAll(".points input")];
+  const score = card.querySelector(".score");
+
+  ta.value = s.text;
+  const updCount = () => { count.textContent = ta.value.replace(/\s/g, "").length + "자"; };
+  updCount();
+  ta.addEventListener("input", () => { s.text = ta.value; save(); updCount(); refresh(); });
+
+  const setOpen = o => { ans.classList.toggle("open", o); btn.textContent = o ? "모범 답안 숨기기" : "모범 답안 보기"; btn.classList.toggle("ghost", o); };
+  setOpen(s.open);
+  btn.addEventListener("click", () => { s.open = !s.open; save(); setOpen(s.open); });
+
+  const updScore = () => {
+    const n = boxes.filter(b => b.checked).length;
+    score.textContent = `${n} / ${boxes.length} 포인트`;
+    boxes.forEach(b => b.parentElement.classList.toggle("done", b.checked));
+  };
+  boxes.forEach((b, k) => {
+    b.checked = !!s.checks[k];
+    b.addEventListener("change", () => { s.checks[k] = b.checked; save(); updScore(); refresh(); });
+  });
+  updScore();
+
+  const a = document.createElement("a");
+  a.href = "#q" + (i + 1); a.textContent = i + 1; a.title = item.q;
+  jump.appendChild(a);
+});
+
+function refresh() {
+  let got = 0, total = 0;
+  const rows = QUESTIONS.map((item, i) => {
+    const s = st(i);
+    const n = item.points.filter((_, k) => s.checks[k]).length;
+    got += n; total += item.points.length;
+    const a = jump.children[i];
+    a.classList.toggle("written", s.text.trim().length > 0);
+    a.classList.toggle("checked", n > 0);
+    return `<tr><td>Q${i + 1}</td><td>${esc(item.q.length > 44 ? item.q.slice(0, 44) + "…" : item.q)}</td><td class="r">${n} / ${item.points.length}</td></tr>`;
+  });
+  document.getElementById("pfill").style.width = (100 * got / total) + "%";
+  document.getElementById("ptext").textContent = `핵심 포인트 ${got} / ${total}`;
+  document.getElementById("summary").innerHTML = `
+    <h2>자가 채점 결과: ${got} / ${total} (${Math.round(100 * got / total)}%)</h2>
+    <table><tr><th>문항</th><th>질문</th><th class="r">포인트</th></tr>${rows.join("")}</table>
+    <div class="row"><button class="ghost" id="reset">답안·체크 모두 지우기</button></div>`;
+  document.getElementById("reset").onclick = () => {
+    if (confirm("쓴 답안과 체크를 모두 지울까요?")) { localStorage.removeItem(KEY); location.reload(); }
+  };
+}
+refresh();
+</script>
+</body>
+</html>
