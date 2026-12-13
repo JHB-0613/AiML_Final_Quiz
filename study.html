@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프로젝트 정리 · 서술형 평가 공부 노트</title>
+<style>
+  :root {
+    --bg: #f6f8fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7c;
+    --line: #dde3ea; --accent: #006cb8; --accent-soft: #e8f1fa;
+    --good: #1f8a4c; --bad: #c0392b; --warn: #b55d00; --warn-soft: #fdf1e3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161c; --card: #1b2129; --text: #e6ebf1; --muted: #9aa7b6;
+      --line: #2c3440; --accent: #5aa9e6; --accent-soft: #1d2e40;
+      --good: #4cc27f; --bad: #ff7b6b; --warn: #f0a050; --warn-soft: #33281a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); line-height: 1.7;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  }
+  header { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  .bar { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .bar h1 { font-size: 17px; margin: 0; flex: 1; }
+  .bar a.btn { text-decoration: none; background: var(--accent); color: #fff; padding: 7px 14px; border-radius: 8px; font-size: 14px; }
+  .wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 230px 1fr; gap: 28px; padding: 20px; }
+  nav.toc { position: sticky; top: 74px; align-self: start; font-size: 14px; }
+  nav.toc a { display: block; color: var(--muted); text-decoration: none; padding: 4px 10px; border-left: 2px solid var(--line); }
+  nav.toc a:hover { color: var(--accent); border-left-color: var(--accent); }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } nav.toc { display: none; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; margin-bottom: 20px; scroll-margin-top: 80px; }
+  h2 { font-size: 20px; margin: 0 0 4px; }
+  h2 .no { color: var(--accent); margin-right: 6px; }
+  .src { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  h3 { font-size: 16px; margin: 18px 0 6px; color: var(--accent); }
+  p { margin: 0 0 10px; }
+  ul { margin: 4px 0 10px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 12px; }
+  th { background: var(--accent); color: #fff; text-align: left; padding: 7px 8px; font-weight: 600; }
+  td { border-bottom: 1px solid var(--line); padding: 7px 8px; vertical-align: top; }
+  tr.fin td { background: var(--accent-soft); font-weight: 600; }
+  tr.no td { color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  .up { color: var(--good); font-weight: 700; }
+  .down { color: var(--bad); font-weight: 700; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 10px 0; }
+  .card { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; }
+  .card .v { font-size: 24px; font-weight: 700; color: var(--accent); }
+  .card .k { font-size: 13px; color: var(--muted); }
+  .note { background: var(--warn-soft); border-left: 4px solid var(--warn); border-radius: 8px; padding: 10px 14px; margin: 10px 0; font-size: 15px; }
+  .note b { color: var(--warn); }
+  .key { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin: 10px 0; font-size: 15px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 12px; font-size: 14px; }
+  .flow span { background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; }
+  .flow i { color: var(--muted); font-style: normal; }
+  details { border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin: 8px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 20px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>한국수어 동작 인식 · 프로젝트 정리 (공부 노트)</h1>
+    <a class="btn" href="index.html">퀴즈 풀러 가기 →</a>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc">
+  <a href="#s0">0. 채점 기준과 답안 쓰는 법</a>
+  <a href="#s1">1. 한눈에 보기</a>
+  <a href="#s2">2. 문제와 라벨</a>
+  <a href="#s3">3. 데이터 획득과 시행착오</a>
+  <a href="#s4">4. 전처리와 입력 특징</a>
+  <a href="#s5">5. 분할과 평가 설계</a>
+  <a href="#s6">6. 모델과 하이퍼파라미터</a>
+  <a href="#s7">7. 실험 스토리 Exp00 → 최종</a>
+  <a href="#s8">8. 채택하지 않은 대안</a>
+  <a href="#s9">9. seed 앙상블</a>
+  <a href="#s10">10. 실패 분석</a>
+  <a href="#s11">11. 시각화 (데모)</a>
+  <a href="#s12">12. 재현성</a>
+  <a href="#s13">13. 헷갈리기 쉬운 점</a>
+  <a href="#s14">14. 외워 둘 숫자</a>
+</nav>
+
+<main>
+
+<section id="s0">
+  <h2><span class="no">0</span>채점 기준과 답안 쓰는 법</h2>
+  <p class="src">서술형 평가 · 감독하 E-class · 2시간 · 5문항 내외 · 범위: 본인 보고서 전체</p>
+  <ul>
+    <li><b>구체성</b>: 내 프로젝트를 얼마나 구체적으로 설명하는가 → <b>수치, 실험 과정, 시행착오</b>를 넣는다.</li>
+    <li><b>일관성</b>: 답안과 최종 보고서가 논리적으로 맞는가 → 보고서에 쓴 숫자와 해석을 <b>그대로</b> 쓴다. 다르면 보고서 점수까지 깎일 수 있다.</li>
+  </ul>
+  <div class="key">
+    <b>답안 틀 (실험 4요소)</b>: 무엇이 문제였나(진단) → 그래서 무엇을 바꿨나(한 가지) → 숫자가 어떻게 바뀌었나(결과) → 왜 그렇고 다음은 무엇인가(해석·다음).<br>
+    예: "검증 괜찮다 recall이 0이었다. 손 좌표 126개가 사람마다 다른 손 크기를 외운다고 보고(진단), 손 크기에 무관한 손 특징 22개로 바꿨다(변경). 0.737 → 0.863, 괜찮다 0 → 1.00(결과). 다만 교차 검증은 0.668로 사람에 따라 흔들려 다음에 포즈 z를 의심했다(해석·다음)."
+  </div>
+  <div class="note"><b>주의</b>: 보고서에 없는 숫자를 새로 만들거나, 보고서와 다른 이유를 대지 않는다. 기억이 안 나면 숫자 없이 방향만 정확히 쓰는 편이 낫다.</div>
+</section>
+
+<section id="s1">
+  <h2><span class="no">1</span>한눈에 보기</h2>
+  <p class="src">보고서 표지, 2-1</p>
+  <p>YouTube 수어 강좌 19명의 영상에서 MediaPipe 몸·손 키포인트를 뽑아, 한국수어 인사·응답 5가지를 1초 창 단위로 분류한다. 모델 구조는 제공 MLP 그대로 두고 <b>입력·데이터·평가</b>를 바꿔 성능을 올렸고, 최종은 seed 5개 앙상블이다.</p>
+  <div class="cards">
+    <div class="card"><div class="v">0.525 → 0.967</div><div class="k">검증 정확도 (베이스라인 → 최종)</div></div>
+    <div class="card"><div class="v">0.791</div><div class="k">5-fold 교차 검증 균형 정확도</div></div>
+    <div class="card"><div class="v">44/51 (86%)</div><div class="k">처음 보는 테스트 test2·3</div></div>
+    <div class="card"><div class="v">(N, 30, 68)</div><div class="k">입력 텐서</div></div>
+    <div class="card"><div class="v">34클립 · 19명</div><div class="k">학습·검증 데이터</div></div>
+    <div class="card"><div class="v">Exp00–13 + 최종</div><div class="k">실험 수</div></div>
+  </div>
+</section>
+
+<section id="s2">
+  <h2><span class="no">2</span>문제와 라벨</h2>
+  <p class="src">보고서 1-1</p>
+  <h3>왜 이 문제인가</h3>
+  <ul>
+    <li>농인과 처음 만났을 때 가장 먼저 쓰는 <b>인사·응답</b> 표현 = 일상에서 바로 쓰는 최소 단위의 소통.</li>
+    <li>운동 분류처럼 팔 위치만으로 갈리지 않는다. <b>손 모양과 위치가 함께 의미를 바꾸는 점</b>이 재미의 원천.</li>
+    <li><b>일부러 어려운 쌍</b>: 괜찮다 ↔ 싫다는 둘 다 손을 턱에 대고 펴는 손가락(새끼 vs 엄지·검지)만 다르다.</li>
+    <li><b>정지</b>는 수어가 아닌 상태. 연속 영상(데모)에서 동작 사이를 수어로 오인하지 않게 하려고 넣었다.</li>
+  </ul>
+  <h3>정답 기준 (국립국어원 한국수어사전)</h3>
+  <table>
+    <tr><th>클래스 (폴더)</th><th>정답 기준</th></tr>
+    <tr><td>안녕하세요 (hello)</td><td>오른손으로 왼팔을 쓸어내린 뒤 두 주먹을 가슴 앞에서 내림</td></tr>
+    <tr><td>감사합니다 (thanks)</td><td>오른손 날로 왼 손등을 두 번 두드림</td></tr>
+    <tr><td>괜찮다 (okay)</td><td>새끼손가락 끝을 턱에 두 번 댐</td></tr>
+    <tr><td>싫다 (no)</td><td>엄지·검지를 펴서 구부린 끝을 턱에 댐</td></tr>
+    <tr><td>정지 (idle)</td><td>수어 없이 손을 내리거나 멈춘 상태</td></tr>
+  </table>
+  <h3>애매한 경우</h3>
+  <ul>
+    <li>강좌 영상의 소개 동작·손 내림 → 프레임 단위로 보고 수어 구간만 다시 자름 (Exp07, Exp10).</li>
+    <li>테스트의 입장·퇴장, 동작 사이 전환 → 정답 '-', 채점에서 제외.</li>
+    <li>사람마다 다른 변형(손 높이, 두드리는 위치) → 같은 라벨로 두고 그 유형의 사람을 추가 (Exp12, Exp13).</li>
+  </ul>
+</section>
+
+<section id="s3">
+  <h2><span class="no">3</span>데이터 획득과 시행착오</h2>
+  <p class="src">보고서 1-2 · 가이드에서 "가장 중요하게 보는 것"</p>
+  <h3>획득 방법</h3>
+  <ul>
+    <li>기초 수어 강좌·통역 영상에서 <b>한 사람이 한 동작을 하는 구간</b>만 초 단위로 기록 (엑셀에 URL, 사람, 구간) → 스크립트로 내려받아 자름.</li>
+    <li>클래스 안에서 사람이 겹치지 않게 고름. 같은 사람으로 보이는 후보는 뺌.</li>
+    <li>출처 34개는 저장소 <code>data/data_sources.md</code>에 클래스·출처명(원본 링크)으로 정리.</li>
+    <li>1초(30프레임) 창을 0.5초 간격으로 자름. 학습 창은 좌우 반전본을 더해 456개.</li>
+  </ul>
+  <table>
+    <tr><th>클래스</th><th>클립 (=사람)</th><th>학습 창</th><th>검증 창</th></tr>
+    <tr><td>안녕하세요</td><td>5</td><td>63</td><td>18</td></tr>
+    <tr><td>감사합니다</td><td>8</td><td>40</td><td>15</td></tr>
+    <tr><td>괜찮다</td><td>5</td><td>39</td><td>6</td></tr>
+    <tr><td>싫다</td><td>8</td><td>44</td><td>15</td></tr>
+    <tr><td>정지</td><td>8</td><td>42</td><td>6</td></tr>
+    <tr class="fin"><td>합계</td><td>34 (19명)</td><td>228 (+반전 228)</td><td>60</td></tr>
+  </table>
+  <h3>겪은 어려움과 해결 (시행착오)</h3>
+  <table>
+    <tr><th>어려움</th><th>어떻게 알았나</th><th>해결</th></tr>
+    <tr><td>두 사람이 나온 영상에서 MediaPipe가 <b>수어하지 않는 사람</b>을 추적 (okay_06)</td><td>Exp04 후 괜찮다가 계속 0 → 데이터를 그림으로 직접 확인</td><td>클립을 다른 영상으로 교체 (Exp05)</td></tr>
+    <tr><td>잘린 구간 대부분이 <b>소개 동작·손 내림</b> (okay_02·03, no_01·05)</td><td>검증 okay_03 창 6개 중 4개가 소개 동작</td><td>프레임을 하나씩 보고 수어 구간만 다시 자름 (Exp07, Exp10)</td></tr>
+    <tr><td><b>거울 모드·왼손 화자</b>가 섞임 (okay_04, no_04·05)</td><td>검증을 좌우 반전하면 0.733 → 0.400</td><td>학습에 좌우 반전본 추가 (Exp06)</td></tr>
+    <tr><td>학습 정지가 모두 <b>손이 화면 밖</b> → 손이 보이면 정지를 못 맞힘</td><td>교차 검증 정지 0.60으로 최저</td><td>손이 보이는 정지 3명 추가 (Exp10)</td></tr>
+    <tr><td>싫다·감사합니다를 <b>사람마다 다르게</b> 함 (손 높이, 두드리는 위치)</td><td>test1 싫다 → 괜찮다, 학습 싫다 5명 손목 높이 −0.54~−0.24 vs 본인 −0.16</td><td>해당 유형의 사람 추가 (Exp12, Exp13)</td></tr>
+  </table>
+</section>
+
+<section id="s4">
+  <h2><span class="no">4</span>전처리와 입력 특징</h2>
+  <p class="src">보고서 1-3 · 전처리마다 실험에서 확인한 문제를 하나씩 해결</p>
+  <div class="scroll"><table>
+    <tr><th>단계</th><th>하는 일</th><th>해결하려는 문제 (근거)</th></tr>
+    <tr><td>30fps 맞추기</td><td>영상마다 다른 fps(25–30)를 30fps로 보간</td><td>같은 1초 창이 영상마다 다른 길이가 되는 문제</td></tr>
+    <tr><td>Savitzky-Golay 스무딩</td><td>창 5, 차수 2</td><td>MediaPipe 프레임별 추정 떨림</td></tr>
+    <tr><td>어깨 기준 정규화</td><td>어깨 가운데 원점, 어깨 너비로 나눔</td><td>골반이 화면 밖인 클립 10개는 원점이 추측값, 어깨 너비 사람마다 0.24–0.34 m (Exp01)</td></tr>
+    <tr><td>상체만 사용</td><td>관절 0–22 (얼굴·어깨·팔·손)</td><td>하체는 대부분 화면 밖 추측값인데 입력 분산의 34% (Exp02)</td></tr>
+    <tr><td>포즈 깊이 z 제거</td><td>포즈는 x, y만 (23 × 2 = 46)</td><td>단일 영상 깊이 추정이 사람·카메라마다 다름: okay_03 손목 z −1.15 vs 다른 okay −0.6~−0.8 (Exp09)</td></tr>
+    <tr><td>손 21점 → 손 특징</td><td>손마다 손가락 펴짐 5 + 손 방향 3 + 손바닥 방향 3 = 11, 두 손 22</td><td>BlazePose 손 점 4개로는 괜찮다/싫다를 못 가림 (Exp04). 좌표 126개는 사람별 손 크기를 외움 (Exp08)</td></tr>
+    <tr><td>좌우 반전 증강</td><td>학습 데이터에만 모든 클립의 반전본</td><td>왼손 화자 때문에 '어느 손이 턱에 있나'를 외움. 반전 검증 0.40 (Exp06)</td></tr>
+  </table></div>
+  <div class="key"><b>최종 입력</b>: 1초 창 = (30 프레임, 68 특징) = 상체 관절 23개 × (x, y) 46 + 손 특징 22. 손가락 펴짐 = 손목→손끝 거리 ÷ 손목→중지 뿌리 거리 (손 크기와 무관한 비율).</div>
+</section>
+
+<section id="s5">
+  <h2><span class="no">5</span>분할과 평가 설계</h2>
+  <p class="src">보고서 1-4, 2-2 각주</p>
+  <h3>학습 · 검증</h3>
+  <ul>
+    <li><b>영상 단위 분할</b>: 같은 영상의 창이 학습·검증에 함께 들어가면 사람을 외워 점수가 부풀려짐.</li>
+    <li><b>검증 영상 이름 고정</b>: hello_05, idle_04, no_03, okay_03, thanks_01 (클래스당 1명). 영상을 추가해도 검증이 안 바뀌어 실험끼리 비교 가능 (정지 영상 추가로 난수 순서가 밀려 검증이 바뀌는 문제를 막음).</li>
+    <li><b>마지막 10 epoch 평균</b>: 검증이 60창뿐이라 최고값은 우연히 높은 epoch를 고르기 쉬움 (Exp01의 최고값은 거의 학습 안 된 epoch 3). 균형 정확도(클래스별 recall 평균)와 혼동 행렬도 함께 봄.</li>
+  </ul>
+  <h3>5-fold 교차 검증</h3>
+  <ul>
+    <li>검증이 클래스당 1명이라 점수가 낙관적 → 영상 j를 j % 5번 묶음에 넣고 묶음을 바꿔 5번 학습·평가.</li>
+    <li>모든 사람이 한 번씩 처음 보는 사람이 됨. <b>Exp08부터 이 점수로 판단</b>.</li>
+  </ul>
+  <h3>테스트 (학습·검증에 미사용, 본인 직접 촬영)</h3>
+  <table>
+    <tr><th>영상</th><th>조건</th><th>역할</th></tr>
+    <tr><td>test1</td><td>정면, 서서</td><td><b>개발용</b> — Exp12부터 진단에 사용 (싫다 손 높이, seed별 실패 발견)</td></tr>
+    <tr><td>test2</td><td>정면, 다른 옷·모자</td><td><b>진짜 테스트</b> — 최종 모델을 정한 뒤 촬영</td></tr>
+    <tr><td>test3</td><td>옆모습 약 90°</td><td><b>진짜 테스트</b> — 각도 일반화 확인 (학습은 모두 정면)</td></tr>
+  </table>
+  <p>순서: 입장 → 정지 → 안녕하세요 → 감사합니다 → 정지 → 괜찮다 → 싫다 → 정지 → 퇴장. 학습 19명과 사람·장소·촬영 시점이 모두 다르다.</p>
+</section>
+
+<section id="s6">
+  <h2><span class="no">6</span>모델과 하이퍼파라미터</h2>
+  <p class="src">보고서 2-1</p>
+  <div class="flow">
+    <span>입력 (N, 30, 68)</span><i>→</i><span>Flatten 2040</span><i>→</i><span>Linear+ReLU 128</span><i>→</i><span>Linear+ReLU 64</span><i>→</i><span>Linear 5</span><i>→</i><span>softmax 평균 (seed 5개)</span>
+  </div>
+  <p>모델 1개당 가중치 약 27만 개 (2040×128 + 128×64 + 64×5 + 편향). GPU 없이 CPU로 학습·예측.</p>
+  <table>
+    <tr><th>하이퍼파라미터</th><th>값</th></tr>
+    <tr><td>창 길이 / 간격</td><td>30프레임(1초) / 15프레임(0.5초)</td></tr>
+    <tr><td>옵티마이저</td><td>Adam, 학습률 0.001</td></tr>
+    <tr><td>배치 / epoch</td><td>16 / 30</td></tr>
+    <tr><td>손실</td><td>CrossEntropy + 클래스 가중치 (Exp03)</td></tr>
+    <tr><td>저장 기준</td><td>seed마다 검증 정확도 최고 epoch</td></tr>
+    <tr><td>앙상블</td><td>seed 42, 0, 1, 2, 3 모델의 확률 평균</td></tr>
+    <tr><td>예측 후처리</td><td>이웃 창 3개 다수결</td></tr>
+  </table>
+  <h3>베이스라인 vs 최종</h3>
+  <table>
+    <tr><th></th><th>베이스라인 (Exp00)</th><th>최종 (앙상블)</th></tr>
+    <tr><td>입력</td><td>몸 33점 × xyz = 99</td><td>상체 xy 46 + 손 22 = 68</td></tr>
+    <tr><td>모델</td><td>MLP 128-64</td><td>같은 MLP × 5</td></tr>
+    <tr><td>검증 정확도</td><td>0.525 (마지막 10 epoch)</td><td class="up">0.967</td></tr>
+    <tr><td>검증 균형 정확도</td><td>0.588</td><td class="up">0.974</td></tr>
+    <tr><td>괜찮다 / 감사합니다 recall</td><td>0.00 / 0.00</td><td class="up">1.00 / 0.93</td></tr>
+    <tr><td>5-fold 교차 검증</td><td>—</td><td>0.791</td></tr>
+    <tr><td>테스트 test2·3 (처음 보는 영상)</td><td>—</td><td>44/51 (86%)</td></tr>
+    <tr><td>(개발용) test1</td><td>—</td><td>25/26 (96%)</td></tr>
+  </table>
+  <div class="key"><b>왜 구조를 안 바꿨나</b>: 실험에서 찾은 원인이 매번 입력·데이터 쪽이었다. 가이드는 "유명해서 다른 구조를 시도"를 실험으로 세지 않는다. 시간 모델(1D CNN, GRU)은 시험하지 않았고 다음 단계로 남김.</div>
+</section>
+
+<section id="s7">
+  <h2><span class="no">7</span>실험 스토리 Exp00 → 최종</h2>
+  <p class="src">보고서 2-2 ~ 2-5 · 결과 = 마지막 10 epoch 검증 정확도 평균, 교차 검증 = 5-fold 균형 정확도</p>
+  <div class="flow">
+    <span>① 입력 노이즈 (00–02)</span><i>→</i><span>② 쏠림 (03)</span><i>→</i><span>③ 정보 부족 (04)</span><i>→</i><span>④ 데이터 다시 보기 (05–07)</span><i>→</i><span>⑤ 특징 바꾸기 (08–09)</span><i>→</i><span>⑥ 데이터 품질·사람 추가 (10–13)</span><i>→</i><span>⑦ 앙상블</span>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>실험</th><th>진단</th><th>바꾼 것 (하나)</th><th>결과</th><th>해석 · 다음</th></tr>
+    <tr><td>Exp00</td><td>기준선: 제공 MLP, 클래스 수만 5</td><td>—</td><td>0.525, 균형 0.588, 괜찮다·감사합니다 recall 0</td><td>감사합니다 → 안녕하세요, 괜찮다 → 싫다</td></tr>
+    <tr><td>Exp01</td><td>골반 밖 클립 10개는 원점이 추측값, 어깨 너비 0.24–0.34 m</td><td>어깨 기준 정규화</td><td><span class="down">0.473</span>, 최저 손실 1.095 → 1.010</td><td>손실은 좋아짐. 정확도 하락은 어깨에서 먼 하체 추측값이 커진 탓(값 범위 −5.3~1.8) → 정규화 유지, 하체 제거</td></tr>
+    <tr><td>Exp02</td><td>하체(23–32)는 화면 밖 추측값인데 분산의 34%</td><td>상체 관절 0–22만</td><td>0.540, 손실 0.959</td><td>노이즈 줄었으나 괜찮다·감사합니다 여전히 0</td></tr>
+    <tr><td>Exp03</td><td>학습에서도 감사합니다 → 안녕하세요, 안녕하세요 창이 2.2배</td><td>클래스 가중치</td><td>균형 0.590 → 0.630, 학습 recall 감사합니다 0.21 → 0.97</td><td>학습 쏠림 해결, 새 사람에선 자리만 바뀜 → 입력 정보 부족</td></tr>
+    <tr><td>Exp04</td><td>괜찮다/싫다는 손 모양만 다름, BlazePose 손 점 4개</td><td>MediaPipe Hands 21점 × 2</td><td class="up">0.535 → 0.737, 균형 0.704</td><td>가장 큰 향상. 검증 괜찮다 0 → 데이터 직접 확인</td></tr>
+    <tr><td>Exp05</td><td>okay_06이 수어하지 않는 사람을 추적</td><td>클립 교체</td><td>0.700, 학습 괜찮다 recall 1.00</td><td>잘못된 정답 제거. 왼손 화자 3명 발견</td></tr>
+    <tr><td>Exp06</td><td>검증 반전 시 0.733 → 0.400, 싫다 15개 모두 괜찮다로</td><td>학습에 좌우 반전본</td><td class="up">0.783, 반전 검증 0.400 → 0.783</td><td>'어느 손이 턱에 있나' 의존 해소</td></tr>
+    <tr><td>Exp07</td><td>검증 okay_03 창 6개 중 4개가 소개 동작</td><td>okay_02·03 구간 다시 자르기</td><td>최저 손실 1.051 → 0.619, 괜찮다 0/6</td><td>손 모양이 같은데 틀림 → 손 좌표를 일반화 못함</td></tr>
+    <tr><td>Exp08</td><td>손 좌표 126개가 사람별 손 크기·각도를 외움</td><td>손 특징 22개</td><td class="up">0.863, 균형 0.940, 괜찮다 0 → 1.00</td><td>처음으로 괜찮다 인식. 교차 검증 0.668로 사람 따라 흔들림</td></tr>
+    <tr><td>Exp09</td><td>교차 검증에서 포즈 z가 사람·카메라마다 크게 다름</td><td>포즈 z 제거 (91 → 68)</td><td>0.880, 교차 검증 0.668 → 0.741, 반전 0.933</td><td>정보를 덜 넣었는데 좋아짐: 부정확한 특징은 없는 것보다 해롭다</td></tr>
+    <tr><td>Exp10</td><td>교차 검증 싫다 0.63·정지 0.60 최저. no_01·05 구간에 다른 동작, 학습 정지는 모두 손이 화면 밖</td><td>학습 데이터 품질 개선: 싫다 구간 정정 + 손 보이는 정지 3명 (검증 이름 고정은 Exp09와 같은 검증 유지용)</td><td>0.915, 교차 검증 0.792 (싫다 0.63 → 0.77, 정지 0.60 → 0.69)</td><td>두 변경이 다른 클래스를 고쳐 클래스별 점수로 구분. test1에서 싫다 → 괜찮다, 감사합니다 → 안녕하세요</td></tr>
+    <tr class="no"><td>Exp11</td><td>포즈 위치(손 높이)가 싫다 판단을 방해하는지</td><td>손 특징만 입력</td><td>0.842, 서 있는 정지 → 감사합니다</td><td>채택 안 함: 팔 위치 정보도 필요</td></tr>
+    <tr><td>Exp12</td><td>test1 싫다 → 괜찮다, seed마다 싫다 0/5~5/5. 학습 싫다 5명이 모두 손을 낮게 댐 (−0.54~−0.24, 본인 −0.16)</td><td>부족한 유형의 사람 추가: 높이 대는 싫다 3명 + 표준 감사합니다 1명</td><td>0.927, 교차 검증 0.822 (싫다 0.77 → 0.96, 감사합니다 0.80 → 0.82)</td><td>싫다 해결. 감사합니다 1명은 효과 작고 seed에 따라 틀림 → Exp13</td></tr>
+    <tr><td>Exp13</td><td>감사합니다가 6명뿐이라 seed에 따라 틀림</td><td>감사합니다 2명 추가 (8명)</td><td>0.932, 교차 검증* 0.759 → 0.770</td><td>데이터는 좋아졌으나 모델 1개는 seed마다 다른 동작을 틀림</td></tr>
+    <tr class="fin"><td>최종</td><td>seed만 바꿔도 test1 괜찮다·감사합니다·정지를 번갈아 틀림</td><td>seed 5개 확률 평균 (앙상블)</td><td>교차 검증* 0.770 → 0.791, test1 25/26</td><td>최종 모델</td></tr>
+  </table></div>
+  <p class="src">* p3와 같은 학습으로 seed 5개를 돌린 교차 검증. 위의 0.792·0.822(seed 3개, 임시 스크립트)와는 측정 방식이 달라 같은 줄끼리만 비교.</p>
+  <div class="key"><b>한 줄 요약</b>: 가장 큰 도약은 손 정보(Exp04)와 손 특징(Exp08)이었고, 이후는 데이터 품질과 안정성을 올렸다.</div>
+</section>
+
+<section id="s8">
+  <h2><span class="no">8</span>채택하지 않은 대안 (다른 방법과 비교)</h2>
+  <p class="src">results/ 폴더의 보조 시험 기록 · 모두 Exp10 데이터, 5-fold 교차 검증 기준</p>
+  <table>
+    <tr><th>대안</th><th>결과</th><th>채택하지 않은 이유</th></tr>
+    <tr><td>손 특징만 (포즈 제거, Exp11)</td><td>0.842, 서 있는 정지 → 감사합니다</td><td>팔 위치는 정확하고 정지·안녕하세요 구분에 필요</td></tr>
+    <tr><td>손목 속도 특징 추가</td><td>CV 0.780–0.803 (기준 0.792)</td><td>손이 보이는 정지가 여전히 0. 괜찮다·싫다는 손 모양을 유지하는 수어라 정지와 속도가 겹침</td></tr>
+    <tr><td>손–팔 상대 위치 특징 (armpos)</td><td>seed 평균 0.752 → 0.770</td><td>차이(+0.02)가 seed끼리 차이(0.73–0.80) 안 → 의미 없음, 정지·싫다는 더 나빠짐</td></tr>
+    <tr><td>세로 비율 증강 ±15%, ±25%</td><td>CV 0.755, 0.781</td><td>기준보다 낮고 손 높이 단서를 흐리지 못함</td></tr>
+    <tr><td>손 좌표 126개 그대로 (Exp04)</td><td>0.737, 검증 괜찮다 0</td><td>사람별 손 크기를 외움 → 손 특징 22개로 교체 (Exp08)</td></tr>
+  </table>
+  <div class="key"><b>판단 원칙</b>: 차이가 seed 흔들림보다 작으면 개선으로 보지 않는다. 부정확한 정보만 빼고, 정확한 정보는 남긴다.</div>
+</section>
+
+<section id="s9">
+  <h2><span class="no">9</span>seed 앙상블</h2>
+  <p class="src">보고서 2-6</p>
+  <table>
+    <tr><th>test1 구간 (창 수)</th><th>seed 42</th><th>seed 0</th><th>seed 1</th><th>seed 2</th><th>seed 3</th><th>앙상블</th></tr>
+    <tr><td>처음 정지 (4)</td><td>4</td><td>4</td><td class="down">0</td><td>4</td><td>4</td><td>4</td></tr>
+    <tr><td>안녕하세요 (6)</td><td>5</td><td>6</td><td>6</td><td>6</td><td>6</td><td>6</td></tr>
+    <tr><td>감사합니다 (3)</td><td>3</td><td>3</td><td>3</td><td class="down">0</td><td>3</td><td>3</td></tr>
+    <tr><td>괜찮다 (2)</td><td>2</td><td>2</td><td>2</td><td>2</td><td class="down">0</td><td>2</td></tr>
+    <tr><td>싫다 (5)</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td></tr>
+  </table>
+  <ul>
+    <li><b>진단</b>: 클래스당 5–8명뿐이라 가중치 초기값·배치 순서(seed)에 따라 경계가 크게 바뀐다.</li>
+    <li><b>바꾼 것</b>: p3가 seed 5개로 모델 5개 학습, p4가 1초 창마다 softmax 확률 평균.</li>
+    <li><b>결과</b>: 교차 검증 모델 1개 평균 0.770 → 앙상블 0.791 (recall 안녕하세요 0.89, 정지 0.52, 싫다 0.95, 괜찮다 0.78, 감사합니다 0.82).</li>
+    <li><b>공정성</b>: seed를 테스트를 보고 고르지 않았다. 미리 정한 5개를 모두 쓰고, seed 42 모델은 앙상블 전 단일 모델과 같다.</li>
+  </ul>
+  <div class="note"><b>주의</b>: 위 표는 Exp13 데이터·p3와 같은 학습을 <b>임시 스크립트로 재현한 결과</b>다. 데이터 순서 차이로 실제 p3 seed 42 모델은 괜찮다를 틀렸다.</div>
+</section>
+
+<section id="s10">
+  <h2><span class="no">10</span>실패 분석</h2>
+  <p class="src">보고서 3-1, 3-2, 3-4</p>
+  <h3>혼동 행렬 (5-fold 교차 검증): 정지가 가장 약함</h3>
+  <table>
+    <tr><th>자주 헷갈린 쌍</th><th>창</th></tr>
+    <tr><td>정지 → 안녕하세요</td><td>11</td></tr>
+    <tr><td>정지 → 감사합니다</td><td>9</td></tr>
+    <tr><td>감사합니다 → 안녕하세요</td><td>8</td></tr>
+    <tr><td>괜찮다 → 감사합니다</td><td>8</td></tr>
+    <tr><td>안녕하세요 → 정지</td><td>6</td></tr>
+  </table>
+  <ul>
+    <li>틀린 정지는 주로 <b>손이 화면에 보이는 영상</b>(idle_01·06·07): 가슴 앞에 손을 모으거나 말하며 움직여 손 위치가 수어와 겹침.</li>
+    <li>감사합니다 ↔ 안녕하세요: 둘 다 가슴 앞에서 두 손이 만남. 두드리는 위치가 손목 쪽이면 '왼팔 쓸어내리기'와 비슷.</li>
+    <li>검증 세트 혼동 행렬은 60창 중 틀린 것 2개뿐 → 낙관적.</li>
+  </ul>
+  <h3>테스트 영상 결과 (창 정답률)</h3>
+  <table>
+    <tr><th>영상</th><th>정지</th><th>안녕하세요</th><th>감사합니다</th><th>괜찮다</th><th>싫다</th></tr>
+    <tr><td>test1 정면 (개발용) 25/26 (96%)</td><td>9/10</td><td>6/6</td><td>3/3</td><td>2/2</td><td>5/5</td></tr>
+    <tr><td>test2 다른 옷 21/24 (88%)</td><td>9/9</td><td>4/4</td><td>3/3</td><td class="down">0/3</td><td>5/5</td></tr>
+    <tr><td>test3 옆모습 23/27 (85%)</td><td>12/12</td><td>5/5</td><td class="down">0/3</td><td>2/3</td><td>4/4</td></tr>
+  </table>
+  <h3>틀린 장면을 다시 보고 찾은 원인</h3>
+  <ul>
+    <li><b>test2 괜찮다 → 싫다 (데이터 쪽)</b>: 새끼손가락은 맞게 폈지만 턱 바로 밑에 높게 댐. Exp12에서 높이 대는 싫다를 추가하며 '높으면 싫다'를 배운 것으로 보임 → 손가락 모양보다 손 높이를 더 믿음.</li>
+    <li><b>test3 감사합니다 → 안녕하세요 (데이터 쪽)</b>: 옆에서는 두드리는 손이 몸에 가려 손 특징이 거의 안 잡힘. 학습 34클립이 모두 정면.</li>
+    <li><b>모델 쪽</b>: 30프레임을 한 줄로 펴서 보는 MLP는 '두 번 두드림' 같은 반복 리듬을 따로 배우지 않아 위치 단서에 기대기 쉬움.</li>
+  </ul>
+  <h3>다른 조건에서의 실패와 개선 방안</h3>
+  <div class="scroll"><table>
+    <tr><th>조건</th><th>확인 / 예측</th><th>근거</th><th>시간이 더 있다면</th></tr>
+    <tr><td>앉은 자세</td><td>확인: 무릎에 손 올린 정지 → 감사합니다</td><td>앉아서 찍은 비교 영상, 학습 정지는 모두 서 있음</td><td>앉은 자세·손 보이는 정지 데이터 추가</td></tr>
+    <tr><td>옆모습 (약 90°)</td><td>확인: 감사합니다 → 안녕하세요</td><td>test3, 학습은 모두 정면</td><td>여러 각도 영상, 각도에 덜 민감한 특징(손끼리 상대 위치)</td></tr>
+    <tr><td>손 높이가 다른 사람</td><td>확인: 높게 댄 괜찮다 → 싫다</td><td>test2, Exp12 손목 높이 분석</td><td>턱 기준 재정규화, 손가락 모양 비중 키우기</td></tr>
+    <tr><td>손이 화면 밖 / 인식 실패</td><td>예측: 손 특징 0 → 정지로 쏠림</td><td>손 인식률이 클립마다 0–100% (Exp04)</td><td>가려진 손 보간, 손 신뢰도를 입력에 추가</td></tr>
+    <tr><td>빠르게 연달아 하는 수어</td><td>예측: 1초 창에 두 동작이 섞여 경계가 흔들림</td><td>동작 사이 0.5–1초 전환 구간에서 예측이 튐</td><td>창 길이 실험, 시간 모델(1D CNN, GRU)</td></tr>
+    <tr><td>클래스당 사람 5–8명</td><td>확인: seed만 바꿔도 결과가 뒤집힘</td><td>Exp12·13, 앙상블 seed 시험</td><td>사람 수를 늘리는 것이 가장 확실</td></tr>
+  </table></div>
+  <div class="key"><b>가장 먼저 할 일</b>: 반복 리듬(두 번 두드림)을 보는 시간 모델로 바꿔 보기. 감사합니다 ↔ 안녕하세요, 괜찮다 ↔ 싫다 모두 위치보다 움직임·손 모양 차이가 핵심이기 때문.</div>
+</section>
+
+<section id="s11">
+  <h2><span class="no">11</span>시각화 (데모)</h2>
+  <p class="src">보고서 3-3 · p4_predict.py</p>
+  <ul>
+    <li><b>단위</b>: 0.5초마다 바뀌는 1초 창 예측. 연속 영상에서 동작의 시작·끝이 보이도록 영상 전체 한 개 라벨 대신 구간 단위.</li>
+    <li><b>예측 + 확신도</b>: 5개 모델 평균 확률. 감사합니다처럼 맞혀도 확신이 낮은 동작이 드러남 (예: test1 9.5초 감사합니다 0.57).</li>
+    <li><b>정답 줄</b>: 정답 구간을 함께 보여 틀린 순간(예측 ≠ 정답)을 바로 알 수 있음. 전환 구간은 '-'.</li>
+    <li>이웃 창 3개 다수결로 한 창짜리 튀는 예측을 줄임. 한글은 OpenCV가 못 그려서 Pillow + 맑은 고딕으로 위쪽 띠를 그림.</li>
+    <li>데모 MP4는 E-class에만 제출, 저장소에는 올리지 않음. 영상이 없으면 키포인트로 예측만 출력.</li>
+  </ul>
+</section>
+
+<section id="s12">
+  <h2><span class="no">12</span>재현성</h2>
+  <p class="src">보고서 4-1</p>
+  <ul>
+    <li>실행 순서: <b>p1_2 → p2 → p3 → p4</b> (키포인트가 저장소에 있어 영상 없이 실행).</li>
+    <li>README 4가지: ① Python 3.9 + <code>pip install -r requirements.txt</code> ② 학습 명령 ③ 데모 실행 방법 ④ 결과 요약.</li>
+    <li>원본 영상과 데모 영상은 개인정보·저작권 때문에 올리지 않고 키포인트와 라벨만 올림.</li>
+    <li>재현 확인: 새 Python 3.9.25 환경에서 clone → 설치 → p1_2 → p4 실행 시 학습·검증 배열 4개와 모델 5개가 저장소 파일과 <b>바이트 단위로 같음</b> (CPU 기준).</li>
+  </ul>
+</section>
+
+<section id="s13">
+  <h2><span class="no">13</span>헷갈리기 쉬운 점 (보고서와 어긋나지 않게)</h2>
+  <details open><summary>교차 검증 숫자가 두 종류다</summary>
+    <p>Exp08–Exp12의 0.668 → 0.741 → 0.792 → 0.822는 <b>seed 3개 임시 스크립트</b>, Exp12·13·최종의 0.759 → 0.770 → 0.791은 <b>p3와 같은 학습으로 seed 5개</b>다. 최종이 0.822보다 낮아 보여도 성능이 떨어진 것이 아니라 측정 방식이 다르다.</p></details>
+  <details open><summary>test1은 개발용이다</summary>
+    <p>test1은 Exp12부터 진단에 썼으므로 96%는 낙관적이다. 일반화 성능은 최종 모델을 정한 뒤 찍은 test2·3의 44/51(86%)로 말한다. "테스트를 진단에 쓴 것은 누수 아닌가?"라는 질문에는 이 구분을 먼저 밝힌다.</p></details>
+  <details><summary>Exp01은 정확도가 떨어졌는데 왜 유지했나</summary>
+    <p>최저 검증 손실은 1.095 → 1.010으로 좋아졌고, 정확도 하락 원인은 정규화가 아니라 어깨에서 먼 하체 추측값이었다. 정규화를 유지하고 하체를 뺀 Exp02가 0.540으로 기준선(0.525)을 넘었다.</p></details>
+  <details><summary>Exp10·Exp12는 여러 개를 바꾼 것 아닌가</summary>
+    <p>Exp10은 "학습 데이터 품질 개선" 한 가지다. 검증 이름 고정은 결과를 바꾸는 변경이 아니라 검증을 Exp09와 같게 유지하는 장치다. Exp12는 "부족한 유형의 사람 추가" 한 가지다. 두 실험 모두 변경이 서로 다른 클래스를 겨냥해 클래스별 점수로 효과를 구분할 수 있다.</p></details>
+  <details><summary>앙상블 seed 표는 실제 모델 결과가 아니다</summary>
+    <p>임시 스크립트로 재현한 결과다. 실제 p3 seed 42 모델은 데이터 순서 차이로 괜찮다를 틀렸다. 근거로는 교차 검증 0.770 → 0.791을 먼저 든다.</p></details>
+  <details><summary>Exp07부터 검증 okay_03이 바뀌었다</summary>
+    <p>Exp07에서 검증 영상 okay_03의 구간을 다시 잘라 검증 데이터가 바뀌었다. 그래서 Exp06과 Exp07의 정확도를 그대로 비교하지 않는다.</p></details>
+</section>
+
+<section id="s14">
+  <h2><span class="no">14</span>외워 둘 숫자</h2>
+  <div class="scroll"><table>
+    <tr><th>항목</th><th>숫자</th></tr>
+    <tr><td>데이터</td><td>5클래스, 34클립, 19명, 클래스당 5–8명, 학습 창 228 (+반전 228 = 456), 검증 창 60</td></tr>
+    <tr><td>입력</td><td>(N, 30, 68) = 상체 23관절 × xy 46 + 손 특징 22 (손당 펴짐 5 + 방향 3 + 손바닥 3)</td></tr>
+    <tr><td>모델</td><td>2040 → 128 → 64 → 5, 약 27만 파라미터, Adam 0.001, 배치 16, 30 epoch, seed 42·0·1·2·3</td></tr>
+    <tr><td>베이스라인 → 최종</td><td>검증 0.525 → 0.967, 균형 0.588 → 0.974, 괜찮다/감사합니다 recall 0/0 → 1.00/0.93</td></tr>
+    <tr><td>큰 도약</td><td>Exp04 손 21점 0.535 → 0.737, Exp08 손 특징 0.737 → 0.863 (괜찮다 0 → 1.00)</td></tr>
+    <tr><td>교차 검증</td><td>Exp08 0.668 → Exp09 0.741 → Exp10 0.792 → Exp12 0.822 (seed 3개) / 0.759 → 0.770 → 0.791 (p3, seed 5개)</td></tr>
+    <tr><td>반전 검증</td><td>0.400 → 0.783 (Exp06), 0.933 (Exp09)</td></tr>
+    <tr><td>테스트</td><td>test1 25/26 (개발용), test2 21/24, test3 23/27, test2·3 합계 44/51 (86%)</td></tr>
+    <tr><td>앙상블 recall</td><td>안녕하세요 0.89, 정지 0.52, 싫다 0.95, 괜찮다 0.78, 감사합니다 0.82</td></tr>
+    <tr><td>근거 수치</td><td>어깨 너비 0.24–0.34 m, 골반 밖 클립 10개, 하체 분산 34%, okay_03 손목 z −1.15 vs −0.6~−0.8, 손목 높이 −0.54~−0.24 vs 본인 −0.16, 안녕하세요 창 2.2배</td></tr>
+  </table></div>
+  <p style="margin-top:14px"><a href="index.html">→ 이제 퀴즈 10문항을 풀어 보기</a></p>
+</section>
+
+</main>
+</div>
+<footer>AI &amp; Machine Learning Final Project · 서술형 평가 대비 자습용 · 숫자는 최종 보고서 기준</footer>
+</body>
+</html>

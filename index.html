@@ -29,6 +29,8 @@
   }
   .bar { max-width: 920px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
   .bar h1 { font-size: 17px; margin: 0; flex: 1 1 auto; }
+  .study { font-size: 14px; color: var(--accent); text-decoration: none; border: 1px solid var(--accent); padding: 6px 12px; border-radius: 8px; }
+  .intro a { color: var(--accent); }
   .progress { flex: 0 0 220px; }
   .progress-track { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
   .progress-fill { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
@@ -87,6 +89,7 @@
 <header>
   <div class="bar">
     <h1>한국수어 동작 인식 · 서술형 평가 대비 퀴즈</h1>
+    <a class="study" href="study.html">← 프로젝트 정리 (공부)</a>
     <div class="progress">
       <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
       <div class="progress-text" id="ptext">핵심 포인트 0 / 0</div>
@@ -97,8 +100,14 @@
 
 <main>
   <div class="intro">
+    <b>채점 기준</b>
+    <ul>
+      <li><b>구체성</b>: 본인 프로젝트를 얼마나 구체적으로 설명하는가 (수치, 실험 과정, 시행착오).</li>
+      <li><b>일관성</b>: 답안과 최종 보고서의 내용이 논리적으로 맞는가.</li>
+    </ul>
     <b>사용법</b>
     <ul>
+      <li>처음이라면 <a href="study.html">프로젝트 정리 페이지</a>로 먼저 공부한다.</li>
       <li>먼저 답안 칸에 <b>보고서를 보지 않고</b> 직접 써 본다. 실제 시험은 2시간, 5문항 내외 (문항당 약 20분).</li>
       <li><b>모범 답안 보기</b>를 누르고, 내 답에 들어간 핵심 포인트에 체크해 스스로 채점한다.</li>
       <li>쓴 답과 체크는 이 브라우저에 자동 저장된다. 숫자는 모두 최종 보고서 기준이다.</li>
