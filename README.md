@@ -1,6 +1,6 @@
 # AI & ML Final Project 서술형 평가 대비 퀴즈
 
-한국수어 인사·응답 동작 인식 프로젝트 보고서를 바탕으로 만든 서술형 평가 대비 문제 10개.
+한국수어 인사·응답 동작 인식 프로젝트 보고서를 바탕으로 만든 서술형 평가 대비 문제 13개 (예시 3 + 예상 10).
 
 - 공부: https://jhb-0613.github.io/AiML_Final_Quiz/study.html
 - 퀴즈: https://jhb-0613.github.io/AiML_Final_Quiz/
